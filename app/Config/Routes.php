@@ -10,6 +10,7 @@ $routes->get('sign-in', 'SignIn::index');
 $routes->get('invitation/activate', 'InvitationPage::index');
 $routes->get('administration/workspace', 'AdminWorkspace::index');
 $routes->get('administration/invitations', 'InvitationWorkspace::index');
+$routes->get('administration/branches', 'BranchAdministrationWorkspace::index');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -54,7 +55,6 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     // READ-ONLY directories. All writes remain disabled by the fallback below.
     $routes->get('administration/directory/(:segment)', 'DirectoryController::show/$1');
     // P3-WP03-A: branch management; controller and service independently enforce MFA and branches.manage.
-    $routes->get('administration/branches', 'BranchAdministrationWorkspace::index');
     $routes->get('administration/branches/data', 'BranchAdministrationController::index');
     $routes->post('administration/branches', 'BranchAdministrationController::create');
     $routes->put('administration/branches/(:num)', 'BranchAdministrationController::update/$1');
