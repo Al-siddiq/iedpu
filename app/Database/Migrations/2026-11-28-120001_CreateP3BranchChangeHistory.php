@@ -17,7 +17,7 @@ final class CreateP3BranchChangeHistory extends Migration
         if ($this->db->tableExists('branch_change_history')) {
             throw new RuntimeException('branch_change_history already exists; inspect migration history.');
         }
-        $this->db->query(<<<'SQL'
+        $created = $this->db->query(<<<'SQL'
 CREATE TABLE branch_change_history (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  branch_id BIGINT UNSIGNED NOT NULL,
@@ -34,8 +34,12 @@ CREATE TABLE branch_change_history (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL
         );
+        if ($created === false) {
+            $error = $this->db->error();
+            throw new RuntimeException('P3 branch history DDL failed: ' . ($error['code'] ?? 'unknown') . ' ' . ($error['message'] ?? 'Database rejected CREATE TABLE.'));
+        }
         if (!$this->db->tableExists('branch_change_history')) {
-            throw new RuntimeException('P3 branch history table was not created.');
+            throw new RuntimeException('P3 branch history table was not created after a successful CREATE TABLE statement.');
         }
     }
 
