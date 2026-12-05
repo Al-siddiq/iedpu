@@ -19,7 +19,6 @@ final class OfficeDirectoryManager
     public function canManage(int $actor): bool
     {
         return ENVIRONMENT === 'development'
-            && preg_match('/\Aiedpu_disposable[a-z0-9_]*\z/iD', (string)$this->db->database) === 1
             && (new ScopeAuthorizer($this->db))->allows($actor, 'offices.manage', 'global');
     }
 
