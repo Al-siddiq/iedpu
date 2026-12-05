@@ -35,3 +35,20 @@ The branch service uses the existing global Committee permission model because t
 11. Run `php spark iedpu:p2-audit-verify` and confirm the audit chain verifies.
 
 Use synthetic records only. Do not activate a real branch or collect real member data in this development increment. P2 formal acceptance remains deferred; existing P2 authentication, MFA, authorisation and audit controls remain mandatory.
+
+
+## Takeover review — 5 December 2026
+
+Source review identified two gaps: the original branch mutation released the nested audit advisory lock before the outer commit, and direct-ID edit/history requests did not constrain the existing branch to the project's zone. The branch manager now uses the existing `AtomicAuditedMutation` boundary, locks edited rows, restricts existing targets to project scope, validates field types and requires an active state/FCT, locality and recognition reference for activation. Active branches cannot lose these required attributes or move to another zone through a routine edit.
+
+### Additional manual regression (pending)
+
+- Repeat the earlier branch workflow on a disposable database with synthetic records.
+- Attempt direct-ID edit/history on a branch belonging to a non-project zone: no change or disclosure.
+- Attempt activation without locality, state/FCT or recognition evidence: denied; no history or success audit appended.
+- Attempt to clear required location or recognition details from an active branch: denied; deactivate first.
+- Submit malformed field types and state identifiers: denied without mutation.
+- Use two authenticated browser sessions to edit the same synthetic branch and perform another audited operation; inspect sequential before/after snapshots and run `php spark iedpu:p2-audit-verify`.
+- Check that an account lacking global branch permissions cannot mutate records.
+
+This is a source-level correction only. PHP runtime/lint and database/browser acceptance have not been independently executed in the takeover environment. P2 formal acceptance remains deferred, and P3 live intake remains held. Continue WP03-A office records and term history before WP03-B enumerator allocation.
