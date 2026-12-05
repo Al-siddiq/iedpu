@@ -11,6 +11,7 @@ $routes->get('invitation/activate', 'InvitationPage::index');
 $routes->get('administration/workspace', 'AdminWorkspace::index');
 $routes->get('administration/invitations', 'InvitationWorkspace::index');
 $routes->get('administration/branches', 'BranchAdministrationWorkspace::index');
+$routes->get('administration/offices', 'OfficeAdministrationWorkspace::index');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -61,6 +62,14 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->post('administration/branches/(:num)/activate', 'BranchAdministrationController::activate/$1');
     $routes->post('administration/branches/(:num)/deactivate', 'BranchAdministrationController::deactivate/$1');
     $routes->get('administration/branches/(:num)/history', 'BranchAdministrationController::history/$1');
+
+    // P3-WP03-A: development-only official offices and term records.
+    $routes->get('administration/offices/data', 'OfficeAdministrationController::index');
+    $routes->post('administration/offices', 'OfficeAdministrationController::create');
+    $routes->put('administration/offices/(:num)', 'OfficeAdministrationController::update/$1');
+    $routes->get('administration/offices/(:num)/terms', 'OfficeAdministrationController::terms/$1');
+    $routes->post('administration/offices/terms', 'OfficeAdministrationController::appoint');
+    $routes->post('administration/offices/terms/(:num)/close', 'OfficeAdministrationController::close/$1');
 
     // P2+ functions are deliberately unavailable. No temporary public CRUD,
     // membership enrolment, administrator or developer privilege is exposed.
