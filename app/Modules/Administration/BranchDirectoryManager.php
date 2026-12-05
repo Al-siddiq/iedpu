@@ -5,10 +5,10 @@ namespace App\Modules\Administration;
 
 use App\Libraries\Auth\ScopeAuthorizer;
 use App\Libraries\Security\AuditTrail;
+use App\Libraries\Security\AtomicAuditedMutation;
 use App\Libraries\Security\RequestId;
 use CodeIgniter\Database\BaseConnection;
 use RuntimeException;
-use Throwable;
 
 /** P3-WP03-A branch directory management. Every write is globally permission-gated and audited. */
 final class BranchDirectoryManager
@@ -47,6 +47,11 @@ final class BranchDirectoryManager
             'office_address','contact_phone','contact_email','recognition_status','recognition_reference',
             'recognition_date','notes','reason'];
         if (array_diff(array_keys($data),$allowed)!==[]) throw new RuntimeException('Unexpected branch fields.');
+        foreach ($data as $key=>$value) {
+            if ($value!==null && !is_string($value) && !(in_array($key,['zone_id','state_id'],true) && is_int($value))) {
+                throw new RuntimeException('Invalid branch field type.');
+            }
+        }
         $reason=trim((string)($data['reason']??''));
         $name=trim((string)($data['branch_name']??''));
         $zoneId=filter_var($data['zone_id']??null,FILTER_VALIDATE_INT);
@@ -59,7 +64,9 @@ final class BranchDirectoryManager
         if (!in_array($recognition,['approved','provisional','pending_confirmation','not_recognised'],true)) throw new RuntimeException('Invalid recognition status.');
         $stateId=$data['state_id']??null;
         if ($stateId!==null && $stateId!=='') {
-            $state=$this->db->table('geo_states')->where('id',(int)$stateId)->where('is_active',1)->get()->getRowArray();
+            $stateId=filter_var($stateId,FILTER_VALIDATE_INT);
+            if ($stateId===false || $stateId<1) throw new RuntimeException('Invalid geographical area.');
+            $state=$this->db->table('geo_states')->where('id',$stateId)->where('is_active',1)->get()->getRowArray();
             if (!$state) throw new RuntimeException('Select an active state or FCT.');
             $stateId=(int)$stateId;
         } else $stateId=null;
@@ -78,12 +85,20 @@ final class BranchDirectoryManager
             'notes'=>$this->nullable($data['notes']??null,5000),
             'updated_at'=>gmdate('Y-m-d H:i:s.u'),'updated_by_user_id'=>$actor,
         ];
-        $this->db->transBegin();
-        try {
+        return (new AtomicAuditedMutation($this->db))->run(function () use ($actor, $fields, $branchId, $zoneId, $reason): int {
+            $this->authorise($actor);
+            $zone = $this->db->query('SELECT id FROM org_zones WHERE id=? AND is_project_scope=1 AND status=\'active\' FOR UPDATE', [$zoneId])->getRowArray();
+            if (!$zone) throw new RuntimeException('Select an active project zone.');
+            if ($fields['state_id']!==null && !$this->db->query('SELECT id FROM geo_states WHERE id=? AND is_active=1 FOR UPDATE', [$fields['state_id']])->getRowArray()) {
+                throw new RuntimeException('Select an active state or FCT.');
+            }
             $before=null;
             if ($branchId!==null) {
-                $before=$this->db->table('branches')->where('id',$branchId)->get()->getRowArray();
+                $before=$this->db->query('SELECT b.* FROM branches b JOIN org_zones z ON z.id=b.zone_id WHERE b.id=? AND z.is_project_scope=1 FOR UPDATE', [$branchId])->getRowArray();
                 if (!$before) throw new RuntimeException('Branch not found.');
+                if ($before['operational_status']==='active' && ($fields['recognition_status']!=='approved' || (int)$before['zone_id']!==$zoneId || $fields['state_id']===null || $fields['locality']===null || $fields['recognition_reference']===null)) {
+                    throw new RuntimeException('Deactivate the branch before removing recognition or location details, or changing its parent zone.');
+                }
                 $this->db->table('branches')->where('id',$branchId)->update($fields);
                 $action='updated';
             } else {
@@ -108,12 +123,8 @@ final class BranchDirectoryManager
                 'subject_type'=>'branch','subject_id'=>$branchId,'zone_id'=>(int)$zoneId,
                 'branch_id'=>$branchId,'reason'=>$reason,'request_id'=>RequestId::current()
             ]);
-            $this->db->transCommit();
             return $branchId;
-        } catch (Throwable $e) {
-            $this->db->transRollback();
-            throw $e;
-        }
+        });
     }
 
     public function setStatus(int $actor,int $branchId,bool $activate,string $reason,string $reference=''): void
@@ -122,17 +133,24 @@ final class BranchDirectoryManager
         if (!(new ScopeAuthorizer($this->db))->allows($actor,$permission,'global')) throw new RuntimeException('Branch status change is not authorised.');
         $reason=trim($reason);
         if ($branchId<1||$reason===''||strlen($reason)>500) throw new RuntimeException('A branch and reason are required.');
-        $this->db->transBegin();
-        try {
+        $reference=$this->nullable($reference,150);
+        (new AtomicAuditedMutation($this->db))->run(function () use ($actor,$branchId,$activate,$reason,$reference,$permission): void {
+            if (!(new ScopeAuthorizer($this->db))->allows($actor,$permission,'global')) throw new RuntimeException('Branch status change is not authorised.');
             $branch=$this->db->query('SELECT b.*,z.status AS zone_status,z.is_project_scope FROM branches b JOIN org_zones z ON z.id=b.zone_id WHERE b.id=? FOR UPDATE',[$branchId])->getRowArray();
             if (!$branch||(int)$branch['is_project_scope']!==1) throw new RuntimeException('Branch not found.');
             if ($activate && ($branch['recognition_status']!=='approved'||$branch['zone_status']!=='active')) {
                 throw new RuntimeException('Only an approved, recognised branch in an active project zone can be activated.');
             }
+            if ($activate && ($branch['state_id']===null || trim((string)($branch['locality']??''))==='' || trim((string)($reference??$branch['recognition_reference']??''))==='')) {
+                throw new RuntimeException('Activation requires geographical location and a recognition reference.');
+            }
+            if ($activate && !$this->db->query('SELECT id FROM geo_states WHERE id=? AND is_active=1 FOR UPDATE', [$branch['state_id']])->getRowArray()) {
+                throw new RuntimeException('Activation requires an active geographical location.');
+            }
             $status=$activate?'active':'inactive';
             $this->db->table('branches')->where('id',$branchId)->update([
                 'operational_status'=>$status,
-                'recognition_reference'=>$reference!==''?$reference:$branch['recognition_reference'],
+                'recognition_reference'=>$reference??$branch['recognition_reference'],
                 'updated_at'=>gmdate('Y-m-d H:i:s.u'),'updated_by_user_id'=>$actor
             ]);
             $after=$this->db->table('branches')->where('id',$branchId)->get()->getRowArray();
@@ -149,8 +167,7 @@ final class BranchDirectoryManager
                 'branch_id'=>$branchId,'reason'=>$reason,'request_id'=>RequestId::current()
             ]);
             if (!$this->db->transStatus()) throw new RuntimeException('Branch status change failed.');
-            $this->db->transCommit();
-        } catch(Throwable $e) {$this->db->transRollback();throw $e;}
+        });
     }
 
     public function history(int $actor,int $branchId): array
@@ -158,7 +175,7 @@ final class BranchDirectoryManager
         $this->authorise($actor);
         return $this->db->table('branch_change_history h')
             ->select('h.action_code,h.reason,h.before_json,h.after_json,h.created_at,u.id AS actor_user_id')
-            ->join('users u','u.id=h.actor_user_id')->where('h.branch_id',$branchId)
+            ->join('users u','u.id=h.actor_user_id')->join('branches b','b.id=h.branch_id')->join('org_zones z','z.id=b.zone_id')->where('z.is_project_scope',1)->where('h.branch_id',$branchId)
             ->orderBy('h.id','DESC')->limit(100)->get()->getResultArray();
     }
 
