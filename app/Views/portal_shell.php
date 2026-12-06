@@ -32,6 +32,9 @@
                 </button>
                 <a class="btn btn-outline-secondary btn-sm topbar-home" href="<?= esc(base_url('administration/invitations'), 'attr') ?>">Invitation workspace</a>
                 <a class="btn btn-outline-secondary btn-sm topbar-home" href="<?= esc(base_url('administration/branches'), 'attr') ?>">Branch management</a>
+                <?php if (\App\Modules\Membership\RegistrationIntake::enabled()): ?>
+                <a class="btn btn-outline-secondary btn-sm topbar-home" href="<?= esc(site_url('registration'), 'attr') ?>">Membership registration</a>
+                <?php endif; ?>
                 <?php if (ENVIRONMENT === 'development'): ?>
                 <a class="btn btn-outline-secondary btn-sm topbar-home" href="<?= esc(base_url('administration/registration-configuration'), 'attr') ?>">Registration configuration</a>
                 <a class="btn btn-outline-secondary btn-sm topbar-home" href="<?= esc(base_url('administration/enumerators'), 'attr') ?>">Enumerators</a>

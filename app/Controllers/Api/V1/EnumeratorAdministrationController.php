@@ -64,7 +64,8 @@ final class EnumeratorAdministrationController extends BaseController
         if (!$id) return ApiResponder::error($this->request,$this->response,401,'unauthenticated','Sign in and complete authenticator verification.');
         try {
             $m=new EnumeratorManager(db_connect());
-            return ApiResponder::success($this->request,$this->response,['branches'=>$m->myBranches($id),'registration_available'=>false]);
+            $branches=$m->myBranches($id);
+            return ApiResponder::success($this->request,$this->response,['branches'=>$branches,'registration_available'=>count($branches)>0 && \App\Modules\Membership\RegistrationIntake::enabled()]);
         }catch(Throwable){return ApiResponder::error($this->request,$this->response,403,'enumerator_unavailable','Enumerator access unavailable.');}
     }
 }

@@ -16,6 +16,8 @@ $routes->get('administration/organisation', 'GeographyWorkspace::index');
 $routes->get('administration/enumerators', 'EnumeratorAdministrationWorkspace::index');
 $routes->get('enumerator/workspace', 'EnumeratorWorkspace::index');
 $routes->get('administration/registration-configuration', 'RegistrationConfigurationWorkspace::index');
+$routes->get('registration', 'RegistrationIntakeWorkspace::selfRegistration');
+$routes->get('enumerator/register', 'RegistrationIntakeWorkspace::assisted');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -91,6 +93,11 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->post('administration/registration-configuration/(:segment)', 'RegistrationConfigurationController::create/$1');
     $routes->put('administration/registration-configuration/(:segment)/(:num)', 'RegistrationConfigurationController::update/$1/$2');
     $routes->post('administration/registration-configuration/(:segment)/(:num)/transition', 'RegistrationConfigurationController::transition/$1/$2');
+
+    $routes->get('registration/form', 'RegistrationIntakeController::selfForm');
+    $routes->post('registration/submit', 'RegistrationIntakeController::selfSubmit');
+    $routes->get('enumerator/registration/form', 'RegistrationIntakeController::assistedForm');
+    $routes->post('enumerator/registration/submit', 'RegistrationIntakeController::assistedSubmit');
 
     // P2+ functions are deliberately unavailable. No temporary public CRUD,
     // membership enrolment, administrator or developer privilege is exposed.
