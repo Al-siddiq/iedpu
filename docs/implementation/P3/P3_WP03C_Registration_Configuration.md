@@ -1,0 +1,12 @@
+# P3-WP03-C — Versioned registration forms and privacy
+
+Owner confirmed the WP03-B administrator workspace opens and authorised continuation. Full enumerator functional acceptance remains separately pending. Foundation: schema §§7.13–7.14, 8.1–8.3; REG-001–012; ENG-029. Development only.
+
+- P3 migrations extend the previously empty privacy notice catalogue with review/status/approval and separate optional professional consent wording, and introduce form versions and rules. No member submissions or acknowledgements/consents are written yet; those belong to WP03-D.
+- Drafts editable only before approval. Edits invalidate review. Approve notice first, then review/approve form, then activate form + notice transactionally. Previous active versions retired; linked approved historical versions retain history. Activation is local configuration, NOT live collection authorisation. Retire dependent approved forms before retiring notices.
+- Stable release-controlled field keys/types map to existing schema. Structural first/last name, selected branch and existing-member confirmation cannot be disabled; other fields configured by Committee. Professional fields optional, require separate purpose-specific consent wording and excluded from completeness. Photo upload remains held pending approved upload/privacy controls. Declared office is informational only. WP03-D implements actual submission validation, references, acknowledgement and consent persistence.
+- Owner-approved local role extension grants existing privacy.view/privacy.approve and new privacy.manage/registration.manage/registration.approve; no new account. Production data-controller/lawful-basis/privacy approval remains held.
+
+Commands: php spark migrate; php spark db:seed P3RegistrationPermissionSeeder; php spark iedpu:p3-organisation-admin-provision --phone +2348000000000 --confirm-owner-authorised yes. Sign out/in; /administration/registration-configuration.
+
+Manual acceptance: create notice draft, review, approve with reference; create form with notice, configure fields, review, approve, activate. Attempt edit on approved content, duplicate version, missing structural field, mandatory professional field, missing consent wording, direct approval without review, activation without approved notice, unauthorised API access: deny. Create successor versions, activate and ensure previous active versions retire, records retained. Verify audit chain; live registration route remains disabled. JS syntax check, PHP/database/browser manual acceptance pending.

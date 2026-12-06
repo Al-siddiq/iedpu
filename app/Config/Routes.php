@@ -15,6 +15,7 @@ $routes->get('administration/offices', 'OfficeAdministrationWorkspace::index');
 $routes->get('administration/organisation', 'GeographyWorkspace::index');
 $routes->get('administration/enumerators', 'EnumeratorAdministrationWorkspace::index');
 $routes->get('enumerator/workspace', 'EnumeratorWorkspace::index');
+$routes->get('administration/registration-configuration', 'RegistrationConfigurationWorkspace::index');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -85,6 +86,11 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->post('administration/enumerators/allocations', 'EnumeratorAdministrationController::allocate');
     $routes->post('administration/enumerators/allocations/(:num)/status', 'EnumeratorAdministrationController::status/$1');
     $routes->get('enumerator/assignment', 'EnumeratorAdministrationController::mine');
+
+    $routes->get('administration/registration-configuration/data', 'RegistrationConfigurationController::index');
+    $routes->post('administration/registration-configuration/(:segment)', 'RegistrationConfigurationController::create/$1');
+    $routes->put('administration/registration-configuration/(:segment)/(:num)', 'RegistrationConfigurationController::update/$1/$2');
+    $routes->post('administration/registration-configuration/(:segment)/(:num)/transition', 'RegistrationConfigurationController::transition/$1/$2');
 
     // P2+ functions are deliberately unavailable. No temporary public CRUD,
     // membership enrolment, administrator or developer privilege is exposed.
