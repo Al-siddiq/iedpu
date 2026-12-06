@@ -1,6 +1,6 @@
 /* P1 public-only offline foundation. Bump VERSION when changing cached assets. */
 'use strict';
-const VERSION = 'p3-ui-wp01-001';
+const VERSION = 'p3-ui-wp02-001';
 const scope = new URL(self.registration.scope);
 const prefix = 'iedpu-public:' + scope.pathname + ':';
 const cacheName = prefix + VERSION;
@@ -12,12 +12,12 @@ const files = [
     'assets/icons/apple-touch-icon.png', 'assets/icons/portal-192.png', 'assets/icons/portal-512.png', 'assets/icons/portal-maskable-512.png',
     'assets/css/offline.css', 'assets/css/bootstrap.min.css', 'assets/css/app-theme.css',
     'assets/js/vendor/vue.global.prod.js', 'assets/js/vendor/bootstrap.bundle.min.js',
-    'assets/js/vendor/dexie.min.js', 'assets/js/core/app.js', 'assets/js/core/navigation.js',
-    'assets/js/core/api.js', 'assets/js/core/workspaces.js',
+    'assets/js/vendor/dexie.min.js', 'assets/js/core/app.js',
+    'assets/js/core/api.js',
     'assets/js/core/pwa.js', 'assets/js/core/offline-store.js',
 ];
 const allowed = new Set(files.map(absolute));
-const publicNavigations = new Set(['','preview/member','preview/branch','preview/committee','preview/technical'].map(absolute));
+const publicNavigations = new Set([''].map(absolute));
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {

@@ -29,10 +29,8 @@ final class BranchAdministrationWorkspace extends BaseController
             return $this->response->setStatusCode(403)->setBody('Your account does not have branch management permission.');
         }
         $canViewGeography=(new \App\Modules\Administration\GeographyManager($db))->canView($id);
-        $navigation=[['path'=>'administration/branches','label'=>'Branches','short'=>'Branches','icon'=>'people']];
-        if($canViewGeography)$navigation[]=['path'=>'administration/organisation','label'=>'Zones and geography','short'=>'Geography','icon'=>'globe'];
-        if($db->table('portal_totp_factors')->where('user_id',$id)->countAllResults()>0)$navigation[]=['path'=>'account/security','label'=>'Account security','short'=>'Account','icon'=>'shield-lock'];
-        $navigation[]=['path'=>'/','label'=>'Public homepage','short'=>'Home','icon'=>'house-door'];
+        $navService=new \App\Libraries\Auth\WorkspaceNavigation($db);
+        $navigation=$navService->navigation($navService->discover($id,true),'committee');
         return $this->response->setBody(view('layouts/workspace_shell',[
             'title'=>'Branch directory','workspaceLabel'=>'Committee administration','activePath'=>'administration/branches',
             'navigation'=>$navigation,'scripts'=>['assets/js/pages/branch-management.js'],

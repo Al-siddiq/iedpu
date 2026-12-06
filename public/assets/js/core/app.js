@@ -1,6 +1,4 @@
-import { createNavigation } from './navigation.js';
 import { apiGet } from './api.js';
-import { navigationItems, previewCards, workspaces } from './workspaces.js';
 
 const root = document.getElementById('app');
 const errorPanel = document.getElementById('frontend-error');
@@ -25,15 +23,8 @@ if (!root || !window.Vue || window.Vue.version !== '3.5.24' || !window.Vue.creat
 
         const app = createApp({
             setup() {
-                const route = ref('/');
                 const connection = ref(navigator.onLine ? 'checking' : 'offline');
                 const checking = ref(false);
-                const nav = createNavigation(baseUrl, (path) => {
-                    route.value = path;
-                    document.title = `${workspaces[path].title} | IEDPU Northern Zone`;
-                });
-                route.value = nav.initial;
-                const current = computed(() => workspaces[route.value] || workspaces['/']);
                 const connectionLabel = computed(() => ({
                     online: 'Connected',
                     checking: 'Checking connection',
@@ -63,23 +54,18 @@ if (!root || !window.Vue || window.Vue.version !== '3.5.24' || !window.Vue.creat
                 const onOffline = () => { connection.value = 'offline'; };
                 const onOnline = () => { refreshHealth(); };
                 onMounted(() => {
-                    document.title = `${current.value.title} | IEDPU Northern Zone`;
                     window.addEventListener('offline', onOffline);
                     window.addEventListener('online', onOnline);
                     refreshHealth();
                 });
                 onUnmounted(() => {
-                    nav.destroy();
                     window.removeEventListener('offline', onOffline);
                     window.removeEventListener('online', onOnline);
                 });
 
                 return {
-                    route, current, navigationItems, previewCards,
-                    mobileItems: navigationItems,
                     connectionLabel, connectionClass, checking, refreshHealth,
                     year: new Date().getFullYear(),
-                    href: nav.href, navigate: nav.go,
                 };
             },
         });

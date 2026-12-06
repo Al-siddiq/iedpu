@@ -43,10 +43,12 @@ function finish(data) {
   if (Array.isArray(data.new_recovery_codes) && data.new_recovery_codes.length > 0) {
     $('recovery-codes').textContent = data.new_recovery_codes.join('\n');
     $('recovery-section').hidden = false;
-    message('Authenticator setup complete. Save your one-time recovery codes before signing out.');
+    $('continue-workspace').textContent='I have saved my recovery codes — continue';
+    message('Authenticator setup complete. Save your one-time recovery codes before continuing.');
   } else {
     $('recovery-section').hidden = true;
-    message('Signed in securely.');
+    message('Signed in securely. Opening your workspace…');
+    window.location.replace(client.url('app'));
   }
 }
 loginForm.addEventListener('submit', async event => {
@@ -116,6 +118,7 @@ $('restart').addEventListener('click', () => {
   showLogin();
   message('Start again by entering your email or phone number and password.');
 });
+$('continue-workspace').addEventListener('click',()=>{clearSecrets();window.location.replace(client.url('app'));});
 $('logout').addEventListener('click', async () => {
   try {
     const result = await client.logout();

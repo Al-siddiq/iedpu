@@ -108,6 +108,7 @@ final class ScopedDirectory
         if (in_array($kind, ['roles', 'permissions', 'offices'], true)) {
             return (new ScopeAuthorizer($this->db))->allows($userId, $permission, 'global');
         }
+        if ((new ScopeAuthorizer($this->db))->allows($userId,$permission,'global')) return true;
         // Permission existence is independent of whether the directory has
         // any rows. A valid empty organisation must show an empty state, not 403.
         $resourceJoin = $kind === 'zones'

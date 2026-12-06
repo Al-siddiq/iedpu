@@ -2,7 +2,7 @@
   "id": "./",
   "name": "IEDPU Northern Zone Digital Portal",
   "short_name": "IEDPU Portal",
-  "description": "Public information and portal interface previews",
+  "description": "IEDPU Northern Zone membership information and secure administration",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

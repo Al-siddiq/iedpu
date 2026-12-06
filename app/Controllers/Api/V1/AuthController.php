@@ -61,12 +61,12 @@ final class AuthController extends BaseController
             SessionVersion::clearLocal();
             return ApiResponder::error($this->request, $this->response, 503, 'auth_unavailable', 'Authentication is temporarily unavailable.');
         }
+        try { $flags=(new WorkspaceNavigation($db))->flags($userId,$requiresMfa); }
+        catch(Throwable) { return ApiResponder::error($this->request,$this->response,503,'workspace_unavailable','Workspace temporarily unavailable.'); }
         return ApiResponder::success($this->request, $this->response, [
             'authenticated' => true,
-            'privileged_access' => false,
             'mfa_verified' => $requiresMfa,
-            'administration_available' => false,
-        ]);
+        ]+$flags);
     }
 
     public function login(): ResponseInterface
@@ -189,6 +189,8 @@ final class AuthController extends BaseController
             return ApiResponder::success($this->request, $this->response, [
                 'authenticated' => true,
                 'privileged_access' => false,
+                'administration_available' => false,
+                'workspace_available' => true,
                 'mfa_available' => false,
             ]);
         } catch (Throwable $exception) {

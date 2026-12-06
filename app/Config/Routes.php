@@ -7,6 +7,9 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
 $routes->get('sign-in', 'SignIn::index');
+$routes->get('app', 'ApplicationWorkspace::index');
+$routes->get('committee', 'ApplicationWorkspace::committee');
+$routes->get('branch', 'ApplicationWorkspace::branch');
 $routes->get('invitation/activate', 'InvitationPage::index');
 $routes->get('administration/workspace', 'AdminWorkspace::index');
 $routes->get('administration/invitations', 'InvitationWorkspace::index');
@@ -20,12 +23,11 @@ $routes->get('registration', 'RegistrationIntakeWorkspace::selfRegistration');
 $routes->get('enumerator/register', 'RegistrationIntakeWorkspace::assisted');
 $routes->get('account/security', 'AccountSecurity::index');
 
-// P1-WP03: public, read-only visual previews. These routes confer no access
-// to member, branch, committee or developer operations.
-$routes->get('preview/member', 'Home::index');
-$routes->get('preview/branch', 'Home::index');
-$routes->get('preview/committee', 'Home::index');
-$routes->get('preview/technical', 'Home::index');
+// Historical preview bookmarks safely enter the authenticated application.
+$routes->get('preview/member', 'ApplicationWorkspace::legacy');
+$routes->get('preview/branch', 'ApplicationWorkspace::legacy');
+$routes->get('preview/committee', 'ApplicationWorkspace::legacy');
+$routes->get('preview/technical', 'ApplicationWorkspace::legacy');
 
 // Read-only, source-derived 2015 Constitution reader. Public preview only;
 // authentication and member-only visibility are deferred to WP02 policy.

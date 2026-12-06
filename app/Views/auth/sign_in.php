@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>Secure sign in | IEDPU Northern Zone</title>
+    <meta name="theme-color" content="#0E3D1D">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/app-theme.css'), 'attr') ?>">
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/sign-in.css'), 'attr') ?>">
     <script defer src="<?= esc(base_url('assets/js/vendor/qrcode.min.js'), 'attr') ?>"></script>
     <script type="module" src="<?= esc(base_url('assets/js/pages/sign-in.js'), 'attr') ?>"></script>
@@ -13,7 +15,7 @@
 <a class="skip" href="#main">Skip to sign in</a>
 <header class="top"><a href="<?= esc(base_url(), 'attr') ?>">← IEDPU Northern Zone Portal</a></header>
 <main id="main" class="card">
-    <div class="mark" aria-hidden="true">IEDPU</div>
+    <div class="mark"><img src="<?= esc(base_url('assets/IEDPU.png'), 'attr') ?>" alt="IEDPU" width="64" height="64"></div>
     <p class="eyebrow">Secure account access</p>
     <h1>Welcome back</h1>
     <p class="sub">Use your email address <strong>or</strong> phone number. An email address is not compulsory.</p>
@@ -43,16 +45,17 @@
     </section>
     <section id="complete-section" hidden>
         <h2>You're signed in</h2>
-        <p>Your account session is active. Administrative features remain unavailable until the remaining P2 security work is approved.</p>
+        <p>Your account is signed in securely. Continue to your available services.</p>
         <section id="recovery-section" hidden>
             <h3>Save your recovery codes now</h3>
             <p>These one-use codes can help if you lose your phone. Keep them in a safe place. They cannot be shown again.</p>
             <pre id="recovery-codes"></pre>
             <p class="hint">Do not email or share your codes. Never send them to support staff.</p>
         </section>
+        <button id="continue-workspace" type="button">Continue to my workspace</button>
         <button id="logout" class="secondary" type="button">Sign out</button>
     </section>
-    <p class="foot">Invitation-only access. No public registration or SMS fees. If you have not received an account invitation, contact the authorised IEDPU office through its established channels.</p>
+    <p class="foot">Account access requires an authorised invitation. Membership registration is separate from account access. If you have not received an account invitation, contact the authorised IEDPU office through its established channels.</p>
 </main>
 </body>
 </html>

@@ -234,3 +234,8 @@ button.connection-chip { cursor: pointer; }
 .portal-footer {background:var(--iedpu-green-deep);color:#fff;border-radius:12px;padding:18px 20px}
 .portal-footer a {color:var(--iedpu-lime)}
 .portal-footer :focus-visible {outline-color:var(--iedpu-lime)!important}
+
+/* Operational public entry retains the accepted composition. */
+.service-unavailable{cursor:default}.service-unavailable:hover{transform:none;box-shadow:none;border-color:var(--iedpu-border)}
+.mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.mobile-bottom-nav{display:flex}.mobile-bottom-nav a{flex:1;min-width:0}.public-sign-in{min-height:44px;padding:.5rem .75rem;font-size:13px}.topbar-actions{gap:6px}}

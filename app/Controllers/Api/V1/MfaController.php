@@ -138,14 +138,16 @@ final class MfaController extends BaseController
                 'actor_user_id' => $pending['user_id'],
                 'request_id' => RequestId::current(),
             ]);
+            // Capability discovery must never discard newly issued recovery codes.
+            try { $flags=(new \App\Libraries\Auth\WorkspaceNavigation($db))->flags((int)$pending['user_id'],true); }
+            catch(Throwable) { $flags=['privileged_access'=>false,'administration_available'=>false,'workspace_available'=>true]; }
             return ApiResponder::success($this->request, $this->response, [
                 'authenticated' => true,
                 'mfa_verified' => true,
-                'administration_available' => false,
                 'recovery_code_used' => $recoveryUsed,
                 'new_recovery_codes' => $codes,
                 'recovery_notice' => $codes === [] ? null : 'Save these one-time recovery codes offline now. They will never be shown again.',
-            ]);
+            ]+$flags);
         } catch (Throwable) {
             auth('session')->logout();
             SessionVersion::clearLocal();
