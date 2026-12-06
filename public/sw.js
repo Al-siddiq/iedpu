@@ -1,6 +1,6 @@
 /* P1 public-only offline foundation. Bump VERSION when changing cached assets. */
 'use strict';
-const VERSION = 'p1-wp04-002';
+const VERSION = 'p3-ui-wp01-001';
 const scope = new URL(self.registration.scope);
 const prefix = 'iedpu-public:' + scope.pathname + ':';
 const cacheName = prefix + VERSION;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#17324D">
+    <meta name="theme-color" content="#0E3D1D">
     <link rel="manifest" href="<?= esc(base_url('manifest.webmanifest'), 'attr') ?>">
     <link rel="icon" href="<?= esc(base_url('favicon.ico'), 'attr') ?>" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= esc(base_url('assets/icons/favicon-32.png'), 'attr') ?>">

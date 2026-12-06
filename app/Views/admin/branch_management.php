@@ -1,13 +1,6 @@
-<!doctype html>
-<html lang="en" data-base-url="<?= esc(base_url(), 'attr') ?>">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Branch Management | IEDPU</title>
-<link rel="stylesheet" href="<?= esc(base_url('assets/css/branch-management.css'), 'attr') ?>">
-<script type="module" src="<?= esc(base_url('assets/js/pages/branch-management.js'), 'attr') ?>"></script></head>
-<body><header><a href="<?= esc(base_url(), 'attr') ?>">IEDPU Northern Zone</a><span>Organisation administration</span></header>
-<main><p class="eyebrow">P3 · WP03-A</p><h1>Branch directory management</h1>
+<h1>Branch directory management</h1>
 <p class="intro">Create and maintain branch records. New branches remain inactive until recognised and explicitly activated by the Committee Super Administrator.</p>
-<p><a href="<?= esc(site_url('administration/organisation'), 'attr') ?>">Manage zones, states/FCT and approved coverage</a> before adding branches.</p>
+<?php if ($canViewGeography): ?><p><a href="<?= esc(site_url('administration/organisation'), 'attr') ?>">Manage zones, states and approved coverage</a> before adding branches.</p><?php endif; ?>
 <div id="notice" role="status" aria-live="polite">Loading branch records…</div>
 <section class="panel"><h2 id="form-title">Add a branch</h2><form id="branch-form">
 <input type="hidden" name="branch_id">
@@ -28,6 +21,6 @@
 <label class="wide">Notes<textarea name="notes" maxlength="5000"></textarea></label>
 <label class="wide">Reason for this change<textarea name="reason" minlength="3" maxlength="500" required></textarea></label>
 </div><div class="actions"><button class="primary" type="submit">Save branch</button><button id="reset" type="button">Clear form</button></div></form></section>
-<section class="panel"><h2>Branch records</h2><div class="table-wrap"><table><thead><tr><th>Branch</th><th>Location</th><th>Recognition</th><th>Operational status</th><th>Actions</th></tr></thead><tbody id="branches"></tbody></table></div></section>
+<section class="panel"><h2>Branch records</h2><div class="table-wrap responsive-records"><table><thead><tr><th>Branch</th><th>Location</th><th>Recognition</th><th>Operational status</th><th>Actions</th></tr></thead><tbody id="branches"></tbody></table></div></section>
 <section class="panel"><h2>Change history</h2><div id="history">Select a branch to inspect its history.</div></section>
-<p class="footnote">All changes require the branches.manage permission, a current authenticated MFA session, a reason and an audit record. No office-holder or portal-role assignment is created by adding a branch.</p></main></body></html>
+<p class="footnote">Changes require a reason and are recorded in the audit trail. No office-holder or portal-role assignment is created by adding a branch.</p>
