@@ -36,7 +36,7 @@ final class P3OrganisationAdminProvision extends BaseCommand
             CLI::write('Provide --phone with the existing verified E.164 number.','red');
             return 1;
         }
-        $permissionKeys=['organisation.view','organisation.manage','branches.view','branches.manage','branches.activate','offices.view','offices.manage'];
+        $permissionKeys=['organisation.view','organisation.manage','enumerators.manage','branches.view','branches.manage','branches.activate','offices.view','offices.manage'];
         $now=(new \DateTimeImmutable('now',new \DateTimeZone('UTC')));
         $start=$now->format('Y-m-d H:i:s.u');
         try {
@@ -71,9 +71,11 @@ final class P3OrganisationAdminProvision extends BaseCommand
                     $actualIds=array_map('intval',array_column($actual,'permission_id'));
                     $expectedIds=array_map('intval',array_column($permissions,'id'));
                     sort($actualIds);sort($expectedIds);
+                    $enumeratorId=(int)array_values(array_filter($permissions,static fn($x)=>$x['permission_key']==='enumerators.manage'))[0]['id'];
                     $manageId=(int)array_values(array_filter($permissions,static fn($x)=>$x['permission_key']==='organisation.manage'))[0]['id'];
-                    $previousIds=array_values(array_diff($expectedIds,[$manageId]));
-                    if (($actualIds!==$expectedIds && $actualIds!==$previousIds) || $role['status']!=='active' || (int)$role['is_assignable']!==0
+                    $previousIds=array_values(array_diff($expectedIds,[$enumeratorId]));
+                    $originalIds=array_values(array_diff($expectedIds,[$manageId,$enumeratorId]));
+                    if (($actualIds!==$expectedIds && $actualIds!==$previousIds && $actualIds!==$originalIds) || $role['status']!=='active' || (int)$role['is_assignable']!==0
                         || $db->table('portal_user_role_assignments')->where('role_id',$roleId)->where('user_id !=',$id)->countAllResults()) {
                         throw new RuntimeException('Existing role differs or belongs to another account; refusing to modify it.');
                     }
@@ -85,9 +87,11 @@ final class P3OrganisationAdminProvision extends BaseCommand
                         || $existing[0]['starts_at']>$start || $existing[0]['zone_id']!==null || $existing[0]['branch_id']!==null) {
                         throw new RuntimeException('Existing assignment differs; inspect before changing it.');
                     }
-                    if (isset($previousIds) && $actualIds===$previousIds) {
-                        if (!$db->table('portal_role_permissions')->insert(['role_id'=>$roleId,'permission_id'=>$manageId,'granted_at'=>$start,'granted_by_user_id'=>$id])) throw new RuntimeException('Geographical permission grant failed.');
-                        (new AuditTrail($db))->append(['action_key'=>'security.local_organisation_manage_granted','module_code'=>'security','event_category'=>'role','outcome'=>'success','subject_type'=>'user','subject_id'=>$id,'permission_key'=>'organisation.manage','reason'=>'Owner-approved GEO-WP5 persistent local role extension.']);
+                    if (isset($previousIds) && $actualIds!==$expectedIds) {
+                        foreach(array_diff($expectedIds,$actualIds) as $permissionId) {
+                            if (!$db->table('portal_role_permissions')->insert(['role_id'=>$roleId,'permission_id'=>$permissionId,'granted_at'=>$start,'granted_by_user_id'=>$id])) throw new RuntimeException('Approved permission extension failed.');
+                        }
+                        (new AuditTrail($db))->append(['action_key'=>'security.local_enumerator_manage_granted','module_code'=>'security','event_category'=>'role','outcome'=>'success','subject_type'=>'user','subject_id'=>$id,'permission_key'=>'enumerators.manage','reason'=>'Owner-approved P3-WP03-B persistent local role extension.']);
                         return;
                     }
                     (new AuditTrail($db))->append(['action_key'=>'security.local_organisation_admin_verified','module_code'=>'security','event_category'=>'role','outcome'=>'success','subject_type'=>'user','subject_id'=>$id,'reason'=>'Owner-authorised CLI confirmed existing persistent development grant.']);

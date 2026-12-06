@@ -13,6 +13,8 @@ $routes->get('administration/invitations', 'InvitationWorkspace::index');
 $routes->get('administration/branches', 'BranchAdministrationWorkspace::index');
 $routes->get('administration/offices', 'OfficeAdministrationWorkspace::index');
 $routes->get('administration/organisation', 'GeographyWorkspace::index');
+$routes->get('administration/enumerators', 'EnumeratorAdministrationWorkspace::index');
+$routes->get('enumerator/workspace', 'EnumeratorWorkspace::index');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -77,6 +79,12 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->post('administration/organisation/import', 'GeographyController::import');
     $routes->post('administration/organisation/(:segment)', 'GeographyController::create/$1');
     $routes->put('administration/organisation/(:segment)/(:num)', 'GeographyController::update/$1/$2');
+
+    $routes->get('administration/enumerators/data', 'EnumeratorAdministrationController::index');
+    $routes->post('administration/enumerators/profiles', 'EnumeratorAdministrationController::profile');
+    $routes->post('administration/enumerators/allocations', 'EnumeratorAdministrationController::allocate');
+    $routes->post('administration/enumerators/allocations/(:num)/status', 'EnumeratorAdministrationController::status/$1');
+    $routes->get('enumerator/assignment', 'EnumeratorAdministrationController::mine');
 
     // P2+ functions are deliberately unavailable. No temporary public CRUD,
     // membership enrolment, administrator or developer privilege is exposed.

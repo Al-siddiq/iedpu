@@ -1,0 +1,3 @@
+'use strict';
+const notice=document.getElementById('notice'),list=document.getElementById('branches');
+fetch(new URL('api/v1/enumerator/assignment',document.documentElement.dataset.baseUrl),{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json();if(!r.ok||!j.success)throw Error(j.error?.message||'Access unavailable.');for(const b of j.data.branches){const li=document.createElement('li');li.textContent=b.branch_name;list.append(li);}notice.textContent=j.data.branches.length?'Your current authorised branch allocation:':'No current authorised branch allocation.';}).catch(e=>notice.textContent=e.message);
