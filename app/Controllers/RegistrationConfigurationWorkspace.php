@@ -15,7 +15,7 @@ final class RegistrationConfigurationWorkspace extends BaseController
         $this->response->setHeader('Cache-Control','no-store, private, max-age=0')
             ->setHeader('X-Content-Type-Options','nosniff')
             ->setHeader('Referrer-Policy','no-referrer')
-            ->setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+            ->setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
         $auth=auth('session');$user=$auth->user();
         if(!$user)return redirect()->to(site_url('sign-in'));
         $id=(int)$user->id;$db=db_connect();
@@ -28,6 +28,9 @@ final class RegistrationConfigurationWorkspace extends BaseController
         if(!(new \App\Modules\Membership\RegistrationConfiguration($db))->canView($id)){
             return $this->response->setStatusCode(403)->setBody('Your account does not have registration configuration permission.');
         }
-        return $this->response->setBody(view('admin/registration_configuration'));
+        return $this->response->setBody((new \App\Libraries\Auth\WorkspacePresentation($db))->render(
+            $id, 'committee', 'Registration configuration', 'administration/registration-configuration', 'admin/registration_configuration',
+            'assets/js/pages/registration-configuration.js', [], []
+        ));
     }
 }

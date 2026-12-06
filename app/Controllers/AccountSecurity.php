@@ -15,7 +15,7 @@ final class AccountSecurity extends BaseController
     {
         $this->response->setHeader('Cache-Control', 'no-store, private')
             ->setHeader('X-Content-Type-Options', 'nosniff')
-            ->setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
+            ->setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
         $auth = auth('session');
         $user = $auth->user();
         if ($user === null) {
@@ -36,7 +36,10 @@ final class AccountSecurity extends BaseController
                 SessionVersion::clearLocal();
                 return $this->response->setStatusCode(401)->setBody('Your authenticated session has ended. Sign in again using your authenticator.');
             }
-            return $this->response->setBody(view('auth/account_security'));
+            return $this->response->setBody((new \App\Libraries\Auth\WorkspacePresentation($db))->render(
+            $id, 'app', 'Account security', 'account/security', 'auth/account_security',
+            'assets/js/pages/account-security.js', [], []
+        ));
         } catch (Throwable) {
             return $this->response->setStatusCode(503)->setBody('Account security is temporarily unavailable.');
         }

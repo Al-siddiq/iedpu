@@ -1,16 +1,13 @@
-<!doctype html>
-<html lang="en" data-base-url="<?= esc(base_url(), 'attr') ?>">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Enumerator allocation | IEDPU</title>
-<link rel="stylesheet" href="<?= esc(base_url('assets/css/branch-management.css'), 'attr') ?>"><script type="module" src="<?= esc(base_url('assets/js/pages/enumerators.js'), 'attr') ?>"></script></head>
-<body><header><a href="<?= esc(base_url(), 'attr') ?>">IEDPU Northern Zone</a><span>Organisation administration</span></header><main>
-<p class="eyebrow">P3 · WP03-B</p><h1>Enumerator allocation and access</h1><p class="intro">Allocate an existing verified account to one approved branch for a defined period. Enumerator profiles allow assisted registration only; they grant no verification or approval authority.</p>
-<p><a href="<?= esc(site_url('administration/invitations'), 'attr') ?>">Account invitation workflow (separate authorisation required)</a> · <a href="<?= esc(site_url('administration/branches'), 'attr') ?>">Branch management</a></p>
+<div class="committee-module">
+<h1>Enumerator allocation and access</h1><p class="intro">Allocate an existing verified account to one approved branch for a defined period. Enumerator profiles allow assisted registration only; they grant no verification or approval authority.</p>
+
 <div id="notice" role="status" aria-live="polite">Loading…</div>
 <section class="panel"><h2>Enumerator role profiles</h2><form id="profile-form"><div class="grid"><label>Stable role code<input name="role_code" required maxlength="80" pattern="[a-z][a-z0-9_]*" placeholder="branch_enumerator"></label><label>Display name<input name="role_name" required maxlength="120"></label><label class="wide">Reason<textarea name="reason" maxlength="500" required></textarea></label></div><p>Fixed permission for this profile: members.register. Scope is set at allocation, never here.</p><button type="submit" class="primary">Create profile</button></form>
-<div class="table-wrap"><table><thead><tr><th>Code</th><th>Profile</th></tr></thead><tbody id="profiles"></tbody></table></div></section>
+<div class="table-wrap responsive-records auto-label-records"><table><thead><tr><th>Code</th><th>Profile</th></tr></thead><tbody id="profiles"></tbody></table></div></section>
 <section class="panel"><h2>Allocate enumerator</h2><form id="allocate-form"><div class="grid">
 <label>Existing verified email or phone<input name="identifier" maxlength="190" required autocomplete="off"></label><label>Role profile<select name="role_id" required></select></label><label>Approved active branch<select name="branch_id" required></select></label>
 <label>Starts (Nigeria time)<input type="datetime-local" name="starts_at" required></label><label>Expires (Nigeria time)<input type="datetime-local" name="expires_at" required></label><label class="wide">Reason<textarea name="reason" maxlength="500" required></textarea></label></div><button type="submit" class="primary">Allocate enumerator</button></form></section>
-<section class="panel"><h2>Allocation history (latest 200)</h2><div class="table-wrap"><table><thead><tr><th>Account ID</th><th>Profile</th><th>Branch</th><th>Validity (Nigeria time)</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead><tbody id="assignments"></tbody></table></div></section>
+<section class="panel"><h2>Allocation history (latest 200)</h2><div class="table-wrap responsive-records auto-label-records"><table><thead><tr><th>Account ID</th><th>Profile</th><th>Branch</th><th>Validity (Nigeria time)</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead><tbody id="assignments"></tbody></table></div></section>
 <section class="panel" id="status-panel" hidden><h2 id="status-title">Change allocation status</h2><form id="status-form"><input type="hidden" name="id"><input type="hidden" name="status"><label>Reason<textarea name="reason" maxlength="500" required></textarea></label><button type="submit" class="primary">Confirm</button> <button type="button" id="cancel">Cancel</button></form></section>
-<p>Registration is not yet enabled. Suspended assignments can be revoked and replaced with a new authorised allocation. Login accounts and historical allocations are never deleted here.</p></main></body></html>
+<p>Assisted registration is subject to current registration availability. Suspended assignments can be revoked and replaced with a new authorised allocation. Login accounts and historical allocations are never deleted here.</p>
+</div>

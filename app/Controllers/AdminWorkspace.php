@@ -12,7 +12,7 @@ use App\Modules\Administration\ScopedDirectory;
 use CodeIgniter\HTTP\ResponseInterface;
 use Throwable;
 
-/** WP03 read-only administrative workspace, never a public preview. */
+/** Protected read-only administrative directory. */
 final class AdminWorkspace extends BaseController
 {
     public function index(): ResponseInterface
@@ -57,9 +57,10 @@ final class AdminWorkspace extends BaseController
                 'actor_user_id' => $id,
                 'request_id' => RequestId::current(),
             ]);
-            return $this->response->setBody(view('admin/directory', [
-                'allowedDirectories' => $allowed,
-            ]));
+            return $this->response->setBody((new \App\Libraries\Auth\WorkspacePresentation($db))->render(
+            $id, 'directory', 'Organisation directory', 'administration/workspace', 'admin/directory',
+            'assets/js/pages/admin-directory.js', ['allowedDirectories'=>$allowed], ['data-allowed'=>implode(',', $allowed)]
+        ));
         } catch (Throwable $exception) {
             log_message('error', 'IEDPU_WP03_WORKSPACE error_class={class} request_id={request_id}', [
                 'class' => get_class($exception),

@@ -96,3 +96,31 @@
 .dashboard-service:hover{border-color:var(--iedpu-green);color:var(--iedpu-text);background:var(--iedpu-green-tint)}
 .dashboard-service-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--iedpu-green-tint);color:var(--iedpu-green);font-size:24px}
 .dashboard-service strong{font-size:18px;color:var(--iedpu-green-deep)}.dashboard-service-action{margin-top:auto;font-weight:700;color:var(--iedpu-green)}
+
+/* Committee module components (existing controls and business workflows). */
+.committee-module .heading,.committee-module .panel-heading,.committee-module .record-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.committee-module .status,.committee-module .secure-label,.committee-module .step{display:inline-block;border-radius:8px;padding:6px 10px;background:var(--iedpu-green-tint);color:var(--iedpu-green-deep);font-size:14px;font-weight:700}
+.committee-module form{margin-block:16px}
+.committee-module form>label,.committee-module form>.grid{margin-block:12px}
+.committee-module form>button,.committee-module .history-item button{margin:6px 6px 6px 0}
+.committee-module .record-list{display:grid;gap:12px}
+.committee-module .record{border:1px solid var(--iedpu-border);border-radius:12px;padding:16px;min-width:0}
+.committee-module .record-actions,.committee-module .pagination,.committee-module #directory-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:12px}
+.committee-module #directory-nav [aria-current=page],.committee-module .approve,.committee-module .issue{background:var(--iedpu-green);color:white;border-color:var(--iedpu-green)}
+.committee-module .reject{color:var(--iedpu-danger)}
+.committee-module .secondary{display:inline-block;padding:10px 12px;border:1px solid var(--iedpu-muted);border-radius:8px;color:var(--iedpu-green-deep)}
+.committee-module .empty,.committee-module .note,.committee-module .hint,.committee-module .small{color:var(--iedpu-muted)}
+.committee-module .token-box,.committee-module pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--iedpu-green-tint);padding:12px;border-radius:8px}
+.committee-module .local-panel{border-inline-start:4px solid var(--iedpu-warning)}
+.committee-module .account-security-panel{max-width:660px}
+.committee-module .password-field{display:flex;gap:8px;align-items:stretch}
+.committee-module .password-field input{flex:1;min-width:0}
+.committee-module .password-field button{flex:none}
+.committee-module #status:not(:empty){padding:12px;background:var(--iedpu-green-tint);border-radius:8px}
+.committee-module h3{font-size:18px;color:var(--iedpu-green-deep);font-weight:700}
+@media(max-width:700px){
+ .workspace-content .auto-label-records td{display:block}
+ .workspace-content .auto-label-records td::before{display:block;margin-bottom:4px}
+ .workspace-content .auto-label-records td[colspan]::before{display:none}
+ .committee-module .record-actions button{flex:1 1 auto}
+}

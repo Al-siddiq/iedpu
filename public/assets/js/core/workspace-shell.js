@@ -10,3 +10,24 @@ connection.addEventListener('click',check);window.addEventListener('online',chec
 signout.addEventListener('click',async()=>{signout.disabled=true;feedback.hidden=true;try{const r=await client.logout();if(!r.success)throw Error('Sign out could not be completed. Try again.');window.location.replace(client.url('sign-in'));}catch{feedback.hidden=false;feedback.className='error';feedback.textContent='Sign out could not be completed. Check your connection and retry.';signout.disabled=false;}});
 // Never restore a protected page from the browser's back-forward cache after logout.
 window.addEventListener('pageshow',e=>{if(e.persisted)window.location.reload();});
+
+// Opt-in tables receive labels after dynamic record rendering without changing their controls.
+for (const wrapper of document.querySelectorAll('.auto-label-records')) {
+ const labelRows = () => {
+  const table = wrapper.querySelector('table');
+  if (!table) return;
+  table.setAttribute('role', 'table');
+  for (const group of table.querySelectorAll('thead, tbody')) group.setAttribute('role', 'rowgroup');
+  for (const row of table.querySelectorAll('tr')) row.setAttribute('role', 'row');
+  for (const th of table.querySelectorAll('thead th')) { th.setAttribute('role', 'columnheader'); th.scope = 'col'; }
+  const labels = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+  for (const row of table.querySelectorAll('tbody tr')) {
+   [...row.cells].forEach((cell, index) => {
+    cell.setAttribute('role', 'cell');
+    if (cell.colSpan === 1) cell.dataset.label = labels[index] || '';
+   });
+  }
+ };
+ new MutationObserver(labelRows).observe(wrapper, {childList:true,subtree:true});
+ labelRows();
+}

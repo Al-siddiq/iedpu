@@ -1,22 +1,18 @@
-<!doctype html>
-<html lang="en" data-base-url="<?= esc(base_url(), 'attr') ?>">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Zones and geography | IEDPU</title><link rel="stylesheet" href="<?= esc(base_url('assets/css/branch-management.css'), 'attr') ?>">
-<script type="module" src="<?= esc(base_url('assets/js/pages/geography.js'), 'attr') ?>"></script></head>
-<body><header><a href="<?= esc(base_url(), 'attr') ?>">IEDPU Northern Zone</a><span>Organisation administration</span></header>
-<main><p class="eyebrow">P3 · WP03-A</p><h1>Zones and geographical administration</h1>
+<div class="committee-module">
+<h1>Zones and geographical administration</h1>
 <p class="intro">States and FCT are geographical references, not IEDPU command tiers. Only independently approved Northern Zone coverage permits operational branch activity.</p>
-<p><a href="<?= esc(site_url('administration/branches'), 'attr') ?>">Branch management</a> · <a href="<?= esc(site_url('administration/offices'), 'attr') ?>">Official offices</a></p>
+
 <div id="notice" role="status" aria-live="polite">Loading…</div><p id="summary"></p>
 <section class="panel"><h2>Zone records</h2><form id="zones" class="write-form" hidden><input name="id" type="hidden"><div class="grid">
 <label>Stable zone code<input name="zone_code" maxlength="30" required></label><label>Official name<input name="zone_name" maxlength="120" required></label><label>Display alias<input name="display_alias" maxlength="120"></label>
 <label>Project scope<select name="is_project_scope"><option value="0">Reference only</option><option value="1">Approved Northern Zone</option></select></label>
 <label>Status<select name="status"><option value="inactive">Inactive</option><option value="active">Active</option></select></label><label>Constitution / approval reference (required when designating project scope)<input name="approval_reference" maxlength="150"></label>
 <label class="wide">Description<textarea name="description" maxlength="5000"></textarea></label><label class="wide">Reason<textarea name="reason" required maxlength="500"></textarea></label></div><button class="primary" type="submit">Save zone</button> <button type="reset">Clear</button></form>
-<div class="table-wrap"><table><thead><tr><th>Name</th><th>Code</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead><tbody id="zones-list"></tbody></table></div></section>
+<div class="table-wrap responsive-records auto-label-records"><table><thead><tr><th>Name</th><th>Code</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead><tbody id="zones-list"></tbody></table></div></section>
 <section class="panel"><h2>State/FCT references</h2><form id="states" class="write-form" hidden><input name="id" type="hidden"><div class="grid">
 <label>Code<input name="state_code" maxlength="10" required></label><label>Name<input name="state_name" maxlength="100" required></label><label>Type<select name="geo_type"><option value="state">State</option><option value="fct">FCT</option></select></label><label>Status<select name="is_active"><option value="1">Active</option><option value="0">Inactive</option></select></label><label class="wide">Reason<textarea name="reason" maxlength="500" required></textarea></label></div><button class="primary" type="submit">Save reference</button> <button type="reset">Clear</button></form>
 <form id="import-form" class="write-form" hidden><h3>Optional reviewed bulk import</h3><p>Paste one reviewed Nigerian reference per line, in code,name,type format (type is state or fct). Import adds references only, never coverage.</p><label>Rows<textarea name="rows" rows="6" required placeholder="CODE,State name,state"></textarea></label><label>Reason / source<textarea name="reason" maxlength="500" required></textarea></label><button type="button" id="preview">Preview import</button><pre id="preview-output"></pre><button type="submit" id="confirm-import" disabled>Confirm import</button></form>
-<div class="table-wrap"><table><thead><tr><th>Name</th><th>Code</th><th>Type</th><th>Status</th><th>Action</th></tr></thead><tbody id="states-list"></tbody></table></div></section>
+<div class="table-wrap responsive-records auto-label-records"><table><thead><tr><th>Name</th><th>Code</th><th>Type</th><th>Status</th><th>Action</th></tr></thead><tbody id="states-list"></tbody></table></div></section>
 <section class="panel"><h2>Approved project coverage</h2><form id="coverage" class="write-form" hidden><input name="id" type="hidden"><div class="grid"><label>Project zone<select name="zone_id" required></select></label><label>State or FCT<select name="state_id" required></select></label><label>Status<select name="coverage_status"><option value="active">Active</option><option value="suspended">Suspended</option><option value="closed">Closed</option></select></label><label>Effective from<input name="effective_from" type="date" required></label><label>Effective to (optional)<input name="effective_to" type="date"></label><label>Approval reference<input name="approval_reference" maxlength="150" required></label><label class="wide">Reason<textarea name="reason" maxlength="500" required></textarea></label></div><button type="submit" class="primary">Save coverage</button> <button type="reset">Clear</button></form>
-<div class="table-wrap"><table><thead><tr><th>Area</th><th>Zone</th><th>Status / eligibility</th><th>Dates</th><th>Branches</th><th>Reference</th><th>Action</th></tr></thead><tbody id="coverage-list"></tbody></table></div></section></main></body></html>
+<div class="table-wrap responsive-records auto-label-records"><table><thead><tr><th>Area</th><th>Zone</th><th>Status / eligibility</th><th>Dates</th><th>Branches</th><th>Reference</th><th>Action</th></tr></thead><tbody id="coverage-list"></tbody></table></div></section>
+</div>

@@ -5,6 +5,7 @@
   const baseUrl = root.dataset.baseUrl;
   const canRequest = root.dataset.canRequest === '1';
   const canApprove = root.dataset.canApprove === '1';
+  const localPreview = root.dataset.localPreview === '1';
   const notice = document.getElementById('notice');
   const candidate = document.getElementById('candidate');
   const requestForm = document.getElementById('request-form');
@@ -72,7 +73,7 @@
   function renderPending() {
     if (!pendingList) return;
     if (!state.pending_approvals.length) {
-      pendingList.innerHTML = '<p class="empty">There are no invitation requests waiting for your approval.</p>';
+      pendingList.innerHTML = '<p class="empty">There are no pending invitation requests available to you.</p>';
       return;
     }
     pendingList.innerHTML = state.pending_approvals.map(item => `
@@ -80,13 +81,13 @@
         <div class="record-top"><div><strong>Invitation for User ${Number(item.target_user_id)}</strong>
           <p>Recipient: ${escapeHtml(item.email)}</p><p>Submitted by Officer ${Number(item.requested_by_user_id)} · ${escapeHtml(item.request_reason)}</p></div>
           <span class="status">Awaiting approval</span></div>
-        <label for="decision-${Number(item.id)}">Decision note</label>
+        ${canApprove ? `<label for="decision-${Number(item.id)}">Decision note</label>
         <input class="decision-reason" id="decision-${Number(item.id)}" minlength="5" maxlength="500"
-          value="Reviewed for local invitation acceptance." aria-label="Decision note">
+          placeholder="Enter your decision reason" aria-label="Decision note">
         <div class="record-actions">
           <button class="action approve" type="button" data-action="approve" data-id="${Number(item.id)}">Approve request</button>
           <button class="action reject" type="button" data-action="reject" data-id="${Number(item.id)}">Reject request</button>
-        </div>
+        </div>` : ''}
       </article>`).join('');
   }
 
@@ -105,7 +106,7 @@
           <span class="status ${approved ? 'approved' : ''}">${escapeHtml(label)}</span></div>
         <div class="record-actions">
           ${approved && item.execution_status === 'pending' ? `<button class="action issue" type="button" data-action="issue" data-id="${Number(item.id)}">Issue invitation</button>` : ''}
-          ${approved && item.execution_status === 'executed' ? `<button class="action" type="button" data-action="preview" data-id="${Number(item.id)}">Get local activation token</button>` : ''}
+          ${localPreview && approved && item.execution_status === 'executed' ? `<button class="action" type="button" data-action="preview" data-id="${Number(item.id)}">Get local activation token</button>` : ''}
         </div>
         <div class="local-result" id="local-result-${Number(item.id)}"></div>
       </article>`;
@@ -120,7 +121,7 @@
     renderPending();
     renderMyRequests();
     if (!data.can_request && !data.can_approve) {
-      message('Your account can view this workspace but has no invitation action assigned.', 'error');
+      message('Read-only access: you can view pending invitation requests.');
     } else {
       message('Your invitation workspace is ready. Use the section assigned to your officer role.', 'success');
     }
@@ -143,8 +144,7 @@
           reason: requestForm.elements.reason.value.trim()
         });
         requestForm.reset();
-        requestForm.elements.reason.value = 'Local IEDPU invitation workflow acceptance test.';
-        message('Invitation request submitted. Sign in as Officer B to approve it.', 'success');
+        message('Invitation request submitted. A different authorised officer must approve it.', 'success');
         await load();
       } catch (error) {
         message(error.message, 'error');
@@ -169,15 +169,15 @@
           approval_request_id: requestId, approve: action === 'approve', reason
         });
         message(action === 'approve'
-          ? 'Request approved. Officer A can now issue the invitation.'
+          ? 'Request approved. The requesting officer can now issue the invitation.'
           : 'Request rejected.', 'success');
         await load();
       } else if (action === 'issue') {
         await api('api/v1/auth/invitations/issue', 'POST', { approval_request_id: requestId });
-        message('Invitation issued and placed in the local delivery outbox. Retrieve the local activation token below.', 'success');
+        message('Invitation issued and queued for delivery.', 'success');
         await load();
-        await showPreview(requestId);
-      } else if (action === 'preview') {
+        if (localPreview) await showPreview(requestId);
+      } else if (action === 'preview' && localPreview) {
         await showPreview(requestId);
       }
     } catch (error) {
@@ -195,7 +195,7 @@
     if (!box) return;
     box.innerHTML = `<div class="token-box"><strong>Local invitation details</strong>
       <p>Account ID: <strong>${Number(result.user_id)}</strong></p>
-      <p>Reserved test email: ${escapeHtml(result.email)}</p>
+      <p>Test recipient email: ${escapeHtml(result.email)}</p>
       <p>Invitation token:</p><code>${escapeHtml(result.token)}</code>
       <div><button class="copy-button" type="button" data-copy-token="${escapeHtml(result.token)}">Copy token</button>
       <a class="secondary" target="_blank" rel="noopener noreferrer" href="${escapeHtml(url('invitation/activate'))}">Open activation page</a></div>

@@ -7,7 +7,7 @@ use App\Libraries\Auth\ScopeAuthorizer;
 use App\Libraries\Auth\SessionVersion;
 use CodeIgniter\HTTP\ResponseInterface;
 
-/** Protected maker/checker invitation workspace for P2 acceptance. */
+/** Protected maker/checker invitation workspace. */
 final class InvitationWorkspace extends BaseController
 {
     public function index(): ResponseInterface
@@ -16,7 +16,7 @@ final class InvitationWorkspace extends BaseController
             ->setHeader('Pragma', 'no-cache')
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Referrer-Policy', 'no-referrer')
-            ->setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+            ->setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 
         $auth = auth('session');
         $user = $auth->user();
@@ -43,10 +43,12 @@ final class InvitationWorkspace extends BaseController
             return $this->response->setStatusCode(403)->setBody('Your account does not have invitation workflow access.');
         }
 
-        return $this->response->setBody(view('admin/invitation_workspace', [
-            'userId' => $id,
-            'canRequest' => $canRequest,
-            'canApprove' => $canApprove,
-        ]));
+        $localPreview = ENVIRONMENT === 'development'
+            && in_array((string)$db->hostname, ['localhost','127.0.0.1','::1'], true)
+            && (string)$db->database === 'iedpu_disposable_invitation' && $canRequest;
+        return $this->response->setBody((new \App\Libraries\Auth\WorkspacePresentation($db))->render(
+            $id, 'committee', 'Account invitations', 'administration/invitations', 'admin/invitation_workspace',
+            'assets/js/pages/invitation-workspace.js', ['canRequest'=>$canRequest,'canApprove'=>$canApprove,'canView'=>$canView,'localPreview'=>$localPreview], ['data-can-request'=>$canRequest?'1':'0','data-can-approve'=>$canApprove?'1':'0','data-user-id'=>(string)$id,'data-local-preview'=>$localPreview?'1':'0']
+        ));
     }
 }

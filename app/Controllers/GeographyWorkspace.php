@@ -15,7 +15,7 @@ final class GeographyWorkspace extends BaseController
         $this->response->setHeader('Cache-Control','no-store, private, max-age=0')
             ->setHeader('X-Content-Type-Options','nosniff')
             ->setHeader('Referrer-Policy','no-referrer')
-            ->setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+            ->setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
         $auth=auth('session');$user=$auth->user();
         if(!$user)return redirect()->to(site_url('sign-in'));
         $id=(int)$user->id;$db=db_connect();
@@ -28,6 +28,9 @@ final class GeographyWorkspace extends BaseController
         if(!(new \App\Modules\Administration\GeographyManager($db))->canView($id)){
             return $this->response->setStatusCode(403)->setBody('Your account does not have organisation directory permission.');
         }
-        return $this->response->setBody(view('admin/geography'));
+        return $this->response->setBody((new \App\Libraries\Auth\WorkspacePresentation($db))->render(
+            $id, 'committee', 'Zones and geography', 'administration/organisation', 'admin/geography',
+            'assets/js/pages/geography.js', [], []
+        ));
     }
 }
