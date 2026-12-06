@@ -33,7 +33,7 @@ final class OfficeDirectoryManager
         return [
             'offices'=>$this->db->table('official_office_catalog')->orderBy('office_name')->get()->getResultArray(),
             'zones'=>$this->db->table('org_zones')->select('id,zone_name')->where('is_project_scope',1)->where('status','active')->orderBy('zone_name')->get()->getResultArray(),
-            'branches'=>$this->db->query("SELECT b.id,b.branch_name,b.zone_id FROM branches b JOIN org_zones z ON z.id=b.zone_id WHERE z.is_project_scope=1 AND z.status='active' AND b.operational_status='active' AND b.recognition_status='approved' ORDER BY b.branch_name")->getResultArray(),
+            'branches'=>$this->db->query("SELECT b.id,b.branch_name,b.zone_id FROM branches b JOIN org_zones z ON z.id=b.zone_id WHERE z.is_project_scope=1 AND z.status='active' AND b.operational_status='active' AND b.recognition_status='approved' AND EXISTS (SELECT 1 FROM project_coverage_states c JOIN geo_states s ON s.id=c.state_id WHERE c.zone_id=b.zone_id AND c.state_id=b.state_id AND s.is_active=1 AND c.coverage_status='active' AND c.effective_from<=? AND (c.effective_to IS NULL OR c.effective_to>=?) AND c.approved_by_user_id IS NOT NULL AND c.approval_reference IS NOT NULL) ORDER BY b.branch_name",[GeographyManager::today(),GeographyManager::today()])->getResultArray(),
         ];
     }
 
@@ -149,7 +149,7 @@ final class OfficeDirectoryManager
         if (!$z || ($active && $z['status']!=='active')) throw new DomainException('Select a project zone.');
         if ($branch!==null) {
             $b=$this->db->query('SELECT * FROM branches WHERE id=? AND zone_id=? FOR UPDATE',[$branch,$zone])->getRowArray();
-            if (!$b || ($active && ($b['operational_status']!=='active'||$b['recognition_status']!=='approved'))) throw new DomainException('Select an approved active branch in this zone.');
+            if (!$b || ($active && ($b['operational_status']!=='active'||$b['recognition_status']!=='approved'||$b['state_id']===null||!(new GeographyManager($this->db))->covered($zone,(int)$b['state_id'],true)))) throw new DomainException('Select an approved active branch in this zone.');
         }
     }
 

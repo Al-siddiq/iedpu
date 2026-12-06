@@ -12,6 +12,7 @@ $routes->get('administration/workspace', 'AdminWorkspace::index');
 $routes->get('administration/invitations', 'InvitationWorkspace::index');
 $routes->get('administration/branches', 'BranchAdministrationWorkspace::index');
 $routes->get('administration/offices', 'OfficeAdministrationWorkspace::index');
+$routes->get('administration/organisation', 'GeographyWorkspace::index');
 $routes->get('account/security', 'AccountSecurity::index');
 
 // P1-WP03: public, read-only visual previews. These routes confer no access
@@ -70,6 +71,12 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->get('administration/offices/(:num)/terms', 'OfficeAdministrationController::terms/$1');
     $routes->post('administration/offices/terms', 'OfficeAdministrationController::appoint');
     $routes->post('administration/offices/terms/(:num)/close', 'OfficeAdministrationController::close/$1');
+
+    // P3 geographical administration.
+    $routes->get('administration/organisation/data', 'GeographyController::index');
+    $routes->post('administration/organisation/import', 'GeographyController::import');
+    $routes->post('administration/organisation/(:segment)', 'GeographyController::create/$1');
+    $routes->put('administration/organisation/(:segment)/(:num)', 'GeographyController::update/$1/$2');
 
     // P2+ functions are deliberately unavailable. No temporary public CRUD,
     // membership enrolment, administrator or developer privilege is exposed.

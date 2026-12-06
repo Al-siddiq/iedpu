@@ -22,10 +22,11 @@ final class BranchDirectoryManager
             "SELECT b.id,b.public_id,b.zone_id,z.zone_name,b.state_id,s.state_name,
               b.branch_code,b.branch_name,b.source_name,b.locality,b.lga_or_district,
               b.office_address,b.contact_phone,b.contact_email,b.recognition_status,
-              b.operational_status,b.recognition_reference,b.recognition_date,b.notes
+              b.operational_status,b.recognition_reference,b.recognition_date,b.notes,
+              EXISTS(SELECT 1 FROM project_coverage_states c WHERE c.zone_id=b.zone_id AND c.state_id=b.state_id AND c.coverage_status='active' AND c.effective_from<=? AND (c.effective_to IS NULL OR c.effective_to>=?) AND c.approved_by_user_id IS NOT NULL AND c.approval_reference IS NOT NULL AND z.status='active' AND s.is_active=1) AS coverage_current
              FROM branches b JOIN org_zones z ON z.id=b.zone_id
              LEFT JOIN geo_states s ON s.id=b.state_id
-             WHERE z.is_project_scope=1 ORDER BY z.zone_name,b.branch_name"
+             WHERE z.is_project_scope=1 ORDER BY z.zone_name,b.branch_name",[GeographyManager::today(),GeographyManager::today()]
         )->getResultArray();
     }
 
@@ -35,8 +36,7 @@ final class BranchDirectoryManager
         return [
             'zones'=>$this->db->table('org_zones')->select('id,zone_name')
                 ->where('is_project_scope',1)->where('status','active')->orderBy('zone_name')->get()->getResultArray(),
-            'states'=>$this->db->table('geo_states')->select('id,state_name,geo_type')
-                ->where('is_active',1)->orderBy('state_name')->get()->getResultArray(),
+            'states'=>$this->db->query("SELECT s.id,s.state_name,s.geo_type,c.zone_id FROM geo_states s JOIN project_coverage_states c ON c.state_id=s.id JOIN org_zones z ON z.id=c.zone_id WHERE s.is_active=1 AND z.is_project_scope=1 AND z.status='active' AND c.coverage_status='active' AND c.effective_from<=? AND (c.effective_to IS NULL OR c.effective_to>=?) AND c.approved_by_user_id IS NOT NULL AND c.approval_reference IS NOT NULL ORDER BY s.state_name",[GeographyManager::today(),GeographyManager::today()])->getResultArray(),
         ];
     }
 
@@ -67,7 +67,7 @@ final class BranchDirectoryManager
             $stateId=filter_var($stateId,FILTER_VALIDATE_INT);
             if ($stateId===false || $stateId<1) throw new RuntimeException('Invalid geographical area.');
             $state=$this->db->table('geo_states')->where('id',$stateId)->where('is_active',1)->get()->getRowArray();
-            if (!$state) throw new RuntimeException('Select an active state or FCT.');
+            if (!$state || !(new GeographyManager($this->db))->covered($zoneId,$stateId)) throw new RuntimeException('Select a currently covered state or FCT.');
             $stateId=(int)$stateId;
         } else $stateId=null;
         $fields=[
@@ -89,7 +89,7 @@ final class BranchDirectoryManager
             $this->authorise($actor);
             $zone = $this->db->query('SELECT id FROM org_zones WHERE id=? AND is_project_scope=1 AND status=\'active\' FOR UPDATE', [$zoneId])->getRowArray();
             if (!$zone) throw new RuntimeException('Select an active project zone.');
-            if ($fields['state_id']!==null && !$this->db->query('SELECT id FROM geo_states WHERE id=? AND is_active=1 FOR UPDATE', [$fields['state_id']])->getRowArray()) {
+            if ($fields['state_id']!==null && !(new GeographyManager($this->db))->covered($zoneId,(int)$fields['state_id'],true)) {
                 throw new RuntimeException('Select an active state or FCT.');
             }
             $before=null;
@@ -144,7 +144,7 @@ final class BranchDirectoryManager
             if ($activate && ($branch['state_id']===null || trim((string)($branch['locality']??''))==='' || trim((string)($reference??$branch['recognition_reference']??''))==='')) {
                 throw new RuntimeException('Activation requires geographical location and a recognition reference.');
             }
-            if ($activate && !$this->db->query('SELECT id FROM geo_states WHERE id=? AND is_active=1 FOR UPDATE', [$branch['state_id']])->getRowArray()) {
+            if ($activate && !(new GeographyManager($this->db))->covered((int)$branch['zone_id'],(int)$branch['state_id'],true)) {
                 throw new RuntimeException('Activation requires an active geographical location.');
             }
             $status=$activate?'active':'inactive';

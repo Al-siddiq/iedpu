@@ -7,6 +7,7 @@
 <body><header><a href="<?= esc(base_url(), 'attr') ?>">IEDPU Northern Zone</a><span>Organisation administration</span></header>
 <main><p class="eyebrow">P3 · WP03-A</p><h1>Branch directory management</h1>
 <p class="intro">Create and maintain branch records. New branches remain inactive until recognised and explicitly activated by the Committee Super Administrator.</p>
+<p><a href="<?= esc(site_url('administration/organisation'), 'attr') ?>">Manage zones, states/FCT and approved coverage</a> before adding branches.</p>
 <div id="notice" role="status" aria-live="polite">Loading branch records…</div>
 <section class="panel"><h2 id="form-title">Add a branch</h2><form id="branch-form">
 <input type="hidden" name="branch_id">
