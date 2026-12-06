@@ -124,3 +124,29 @@
  .workspace-content .auto-label-records td[colspan]::before{display:none}
  .committee-module .record-actions button{flex:1 1 auto}
 }
+
+/* Shared registration journey; public registration has no authenticated navigation. */
+.registration-public-main{width:min(900px,100%);margin:auto;padding:24px clamp(14px,4vw,32px)}
+.registration-home{color:white!important;min-height:44px;display:flex;align-items:center;padding:8px 16px;border:1px solid var(--iedpu-lime);border-radius:9px;text-decoration:none}
+.registration-module{max-width:900px}
+.registration-module .registration-warning{border-inline-start:4px solid var(--iedpu-warning);background:#FFF8EA;padding:12px 16px;border-radius:8px}
+.registration-module .registration-version{font-weight:700;color:var(--iedpu-muted);margin:0 0 12px}
+.registration-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;margin:0}
+.registration-steps li{display:grid;justify-items:center;align-content:center;text-align:center;gap:5px;padding:10px 4px;border:1px solid var(--iedpu-border);border-radius:9px;background:white;color:var(--iedpu-muted);font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.registration-steps li span{display:grid;place-items:center;width:28px;height:28px;background:var(--iedpu-bg);border-radius:50%;font-weight:800}
+.registration-steps li[aria-current=step]{background:var(--iedpu-green-tint);border-color:var(--iedpu-green);color:var(--iedpu-green-deep)}
+.registration-steps li[aria-current=step] span,.registration-steps li.complete span{background:var(--iedpu-green);color:white}
+.registration-steps li.complete{border-color:var(--iedpu-green)}
+.registration-module .registration-check{display:flex;align-items:flex-start;gap:12px;padding:12px 0;min-height:44px}
+.registration-check input{flex:0 0 24px;margin-top:2px}
+.registration-notice-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.registration-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:16px}
+.registration-module #step-feedback{color:var(--iedpu-danger);background:#FFF0ED;border-inline-start:4px solid var(--iedpu-danger);padding:12px;border-radius:8px}
+.registration-module .registration-review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0;border-top:1px solid var(--iedpu-border)}
+.registration-review dt,.registration-review dd{padding:10px 8px;margin:0;border-bottom:1px solid var(--iedpu-border);overflow-wrap:anywhere}
+.registration-review dt{color:var(--iedpu-muted)}
+.registration-receipt #reference{display:block;color:var(--iedpu-green-deep);font-size:clamp(20px,4vw,30px);padding:12px;background:var(--iedpu-green-tint);border-radius:8px;overflow-wrap:anywhere;margin-bottom:16px}
+.allocation-list{list-style:none;padding:0;display:grid;gap:12px}
+.allocation-list li{display:grid;gap:4px;border:1px solid var(--iedpu-border);background:var(--iedpu-green-tint);border-radius:10px;padding:16px}
+.allocation-list li span{color:var(--iedpu-muted);font-size:14px}
+@media(max-width:700px){.registration-steps li{font-size:12px}.registration-actions button{flex:1 1 auto}.registration-public-main .grid{grid-template-columns:minmax(0,1fr)}.registration-module .registration-review{display:block}.registration-review dt{border-bottom:0;padding-bottom:2px}.registration-review dd{padding-top:0}}

@@ -21,6 +21,7 @@ final class WorkspacePresentation
         $label = match ($surface) {
             'committee' => 'Committee administration',
             'branch' => 'Branch administration',
+            'enumerator' => 'Enumerator workspace',
             default => 'My workspace',
         };
         return view('layouts/workspace_shell', [

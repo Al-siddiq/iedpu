@@ -3,7 +3,7 @@
 $items=$navigation??[];
 ?>
 <!doctype html>
-<html lang="en" data-base-url="<?= esc(base_url(), 'attr') ?>"<?php foreach (['data-allowed','data-can-request','data-can-approve','data-user-id','data-local-preview'] as $key): if (isset($htmlData[$key])): ?> <?= $key ?>="<?= esc($htmlData[$key], 'attr') ?>"<?php endif; endforeach; ?>>
+<html lang="en" data-base-url="<?= esc(base_url(), 'attr') ?>"<?php foreach (['data-allowed','data-can-request','data-can-approve','data-user-id','data-local-preview','data-channel'] as $key): if (isset($htmlData[$key])): ?> <?= $key ?>="<?= esc($htmlData[$key], 'attr') ?>"<?php endif; endforeach; ?>>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0E3D1D">
